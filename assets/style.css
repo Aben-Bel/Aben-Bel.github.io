@@ -87,3 +87,6 @@ article.post td, article.post th { border-bottom: 1px solid var(--line); padding
   .skills dd { margin-bottom: 8px; }
 }
 body { overflow-wrap: anywhere; }
+.chips { align-items: center; margin-bottom: 10px; }
+.chips + .chips { margin-bottom: 20px; }
+.chips-label { font-size: 13px; color: var(--muted); width: 72px; }
