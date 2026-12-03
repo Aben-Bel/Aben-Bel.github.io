@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balancing a Furuta pendulum: from equations to real hardware — Abenezer Belay</title>
+  <meta name="description" content="Modelling, system identification, LQR vs. MPC with a Kalman filter, and swing-up of a Furuta pendulum on a Quanser QUBE-Servo 3.">
+  <meta property="og:title" content="Balancing a Furuta pendulum: from equations to real hardware">
+  <meta property="og:image" content="https://aben-bel.github.io/assets/img/furuta-lqr-vs-mpc.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">Abenezer Belay</a>
+    <nav><a href="/#projects">Projects</a><a href="/#writing">Writing</a><a href="/#journey">Journey</a></nav>
+  </div>
+</header>
+
+<article class="post">
+  <h1>Balancing a Furuta pendulum: from equations to real hardware</h1>
+  <div class="meta">July 2026 · Control Systems Engineering special project, Chair of Applied Mathematics, Bauhaus-Universität Weimar ·
+    <a href="https://github.com/Aben-Bel/control-systems-furuta-pendulum">code</a> ·
+    <a href="https://github.com/Aben-Bel/control-systems-furuta-pendulum/blob/main/report/Control_Systems_Special_Project_Report.pdf">full report (PDF)</a></div>
+
+  <p class="callout">The goal: take a Quanser QUBE-Servo 3 — a motor-driven arm with a free pendulum on its end — swing the
+    pendulum up from hanging down, and hold it upright. This post walks through the whole path: describing the system,
+    identifying its parameters from experiments, designing LQR and MPC controllers with a Kalman filter, and swinging up.</p>
+
+  <h2>1. Describing the system</h2>
+  <p>In control engineering we describe a deterministic dynamical system with four things: a <strong>state</strong> (the list of values
+    that describe the system now), an <strong>input</strong> (external influence), an <strong>output</strong> (what we can actually
+    measure — not always the full state), and the <strong>dynamics</strong> (how the state changes with time and input).</p>
+  <p>We then split the world into a <em>plant</em> (the thing we want to control) and a <em>controller</em> (which computes the input
+    to send to the plant). Because many external forces disturb a pendulum, we need <em>closed-loop</em> control: the output is fed
+    back to the controller on every tick.</p>
+  <p>For the Furuta pendulum:</p>
+  $$x = \begin{bmatrix}\theta \\ \alpha \\ \dot\theta \\ \dot\alpha\end{bmatrix} \in \mathbb{R}^4,\qquad
+    u = V \in \mathbb{R},\qquad y = \begin{bmatrix}\theta \\ \alpha\end{bmatrix} \in \mathbb{R}^2$$
+  <p>where \(\theta\) is the pendulum angle, \(\alpha\) the arm angle, and \(V\) the motor voltage. Only the two angles are measured — the
+    velocities are not, which will matter later.</p>
+
+  <h3>Dynamics</h3>
+  <p>The coupled equations of motion (Cazzolato &amp; Prime, 2011) are</p>
+  $$\ddot\alpha\big(\bar J_0 + \bar J_2\sin^2\theta\big) + \ddot\theta\, m_2L_1l_2\cos\theta - m_2L_1l_2\sin\theta\,\dot\theta^2
+    + \dot\alpha\dot\theta\,\bar J_2\sin(2\theta) + b_1\dot\alpha = \tau$$
+  $$\ddot\alpha\, m_2L_1l_2\cos\theta + \ddot\theta\,\bar J_2 - \tfrac12\dot\alpha^2\bar J_2\sin(2\theta) + b_2\dot\theta + g\,m_2l_2\sin\theta = 0$$
+  <p>with \(\bar J_0 = J_1 + m_1l_1^2 + m_2L_1^2\), \(\bar J_2 = J_2 + m_2l_2^2\), and the motor turning voltage into torque as
+    \(\tau = \frac{K_m}{R_m}V - \frac{K_m^2}{R_m}\dot\alpha\).</p>
+  <p>Written in state-space form \(\dot x = f(x,u)\), \(y = h(x)\), the right-hand side is smooth, so for a given initial state and input
+    there is exactly one solution — the system is deterministic.</p>
+
+  <h3>Linearising around upright</h3>
+  <p>The controllers below need a linear model \(\dot z = A_{lin} z + B_{lin} V\), so we linearise \(f\) around the upright equilibrium
+    \(x_0 = 0,\ V_0 = 0\) with \(z = x - x_0\):</p>
+  $$A_{lin} = D_x f(x_0, V_0),\qquad B_{lin} = D_V f(x_0, V_0).$$
+  <p>All the physical constants collapse into eight lumped parameters \(p = [A, B, D, E, G, D_r, D_p, k_g]\) — e.g.
+    \(D = J_{2zz} + m_2l_2^2\), \(E = m_2L_1l_2\), \(G = g\,m_2l_2\), \(D_r = b_1 + K_m^2/R_m\), \(k_g = K_m/R_m\).
+    Finding their values for <em>this</em> machine is system identification.</p>
+
+  <h2>2. System identification</h2>
+  <p>Since we already have the nonlinear model, identification becomes an optimisation problem. For each recorded experiment \(i\), integrate
+    \(\dot x = f(x,u;p)\) with candidate parameters and compare the predicted angles with the recorded ones at every sample time \(t_k\):</p>
+  $$r_i^\theta(p) = \left[\frac{\hat\theta_i(t_k;p) - \theta_i(t_k)}{\sigma_\theta}\right]_{k=1}^{N_i},\qquad
+    r_i^\alpha(p) = \left[\frac{\hat\alpha_i(t_k;p) - \alpha_i(t_k)}{\sigma_\alpha}\right]_{k=1}^{N_i}$$
+  <p>Stack these over all recordings into one residual vector \(r(p)\) and solve</p>
+  $$\min_p\ \tfrac12\lVert r(p)\rVert^2$$
+  <p>with <code>scipy.optimize.least_squares</code>. The fit converges quickly: the cost drops from \(5.34\times10^4\) to
+    \(3.996\times10^4\) and then flattens.</p>
+  <figure><img src="/assets/img/furuta-experiments.png" alt="Recorded identification experiments: staircase, kick-decay and sine inputs" loading="lazy">
+    <figcaption>Some of the recorded experiments used for identification (staircase, kick-decay, 0.4 Hz sine).</figcaption></figure>
+  <table>
+    <tr><th>Parameter</th><th>Value</th><th>Parameter</th><th>Value</th></tr>
+    <tr><td>\(A\)</td><td>\(3.264\times10^{-4}\)</td><td>\(B\)</td><td>\(2.416\times10^{-4}\)</td></tr>
+    <tr><td>\(D\)</td><td>\(1.385\times10^{-4}\)</td><td>\(E\)</td><td>\(-1.671\times10^{-4}\)</td></tr>
+    <tr><td>\(G\)</td><td>\(1.447\times10^{-2}\)</td><td>\(D_r\)</td><td>\(3.748\times10^{-3}\)</td></tr>
+    <tr><td>\(D_p\)</td><td>\(5.946\times10^{-5}\)</td><td>\(k_g\)</td><td>\(5.638\times10^{-3}\)</td></tr>
+  </table>
+
+  <h2>3. The controller</h2>
+  <h3>Is upright even an equilibrium?</h3>
+  <p>There's no point steering to a state that won't hold. Substituting \(x = 0,\ V = 0\): all velocity products vanish and
+    \(\sin 0 = 0\), so \(\dot x = 0\) — upright is an equilibrium. But is it stable? The eigenvalues of \(A_{lin}\) with our parameters are</p>
+  $$\lambda(A_{lin}) \approx \{\,0,\ -36.01,\ +12.06,\ -7.24\,\}.$$
+  <p>The positive eigenvalue means deviations grow like \(e^{12.06\,t}\): upright is an <strong>unstable</strong> equilibrium. That's why
+    we need feedback.</p>
+
+  <h3>LQR: choosing the feedback gain</h3>
+  <p>Set \(u = -Kz\), so \(\dot z = (A_{lin} - B_{lin}K)z\). Many \(K\) stabilise the system; LQR picks the one that minimises</p>
+  $$J = \int_0^\infty \big(z^\top Q z + u^\top R u\big)\,dt,$$
+  <p>trading off state deviation (weighted by \(Q\)) against voltage used (weighted by \(R\)). The minimiser comes from the algebraic Riccati equation</p>
+  $$A_{lin}^\top P + P A_{lin} - P B_{lin} R^{-1} B_{lin}^\top P + Q = 0,\qquad K = R^{-1}B_{lin}^\top P,$$
+  <p>solved with <code>scipy.linalg.solve_continuous_are</code>. We used \(Q = \mathrm{diag}(120, 150, 5, 5)\), \(R = 1\), weighting the
+    pendulum angle most heavily.</p>
+
+  <h3>MPC: adding constraints and a horizon</h3>
+  <p>LQR's voltage can be anything, but the real motor has limits. Model predictive control solves, at every step \(k\),</p>
+  $$\min_{u_0,\dots,u_{N-1}} \sum_{i=0}^{N-1}\big(z_i^\top Q z_i + u_i^\top R u_i\big) + z_N^\top P z_N
+    \quad\text{s.t.}\quad z_{i+1} = A_d z_i + B_d u_i,\ \ z_0 = z_k,\ \ u_{min} \le u_i \le u_{max},$$
+  <p>applies only \(u_0\), and repeats. The terminal cost \(z_N^\top P z_N\) (from the discrete Riccati equation) accounts for everything
+    beyond the horizon. \(A_d, B_d\) come from zero-order-hold discretisation (<code>scipy.signal.cont2discrete</code>), and the problem is
+    solved with <code>cvxpy</code>.</p>
+  <p>Two choices matter: the step \(T_s\) (we used 5 ms, i.e. 200 Hz — smaller is more accurate), and the horizon \(N\) (we used 8), because
+    each solve must finish within one \(T_s\). A longer horizon sees further ahead but solves slower. Voltage limits: ±10 V.</p>
+
+  <h3>Estimating the velocities: a Kalman filter</h3>
+  <p>We only measure \(\theta\) and \(\alpha\), but \(u = -Kz\) needs the velocities too. Finite differences
+    \((\theta_k - \theta_{k-1})/dt\) were not accurate enough, so we used a Kalman filter that fuses the model with the measurements.
+    Each tick, with \(F = I + A_{lin}dt\) and \(B_d = B_{lin}dt\):</p>
+  $$\text{Predict:}\quad \hat x^- = F\hat x + B_d u,\qquad P^- = FPF^\top + Q_{kf}$$
+  $$\text{Update:}\quad \nu = z - H\hat x^-,\quad S = HP^-H^\top + R_{kf},\quad K_k = P^-H^\top S^{-1},\quad
+    \hat x = \hat x^- + K_k\nu,\quad P = (I - K_kH)P^-$$
+  <p>with \(Q_{kf} = \mathrm{diag}(10^{-6}, 10^{-6}, 10^{-2}, 10^{-2})\) and \(R_{kf} = \mathrm{diag}(10^{-5}, 10^{-5})\). The estimate
+    \(\hat x\) goes to the controller as \(u = -K\hat x\).</p>
+
+  <h3>Result on hardware</h3>
+  <figure><img src="/assets/img/furuta-lqr-vs-mpc.png" alt="LQR vs MPC balancing on the QUBE hardware over 10 seconds" loading="lazy">
+    <figcaption>LQR vs. MPC balancing on the real QUBE over 10 s: pendulum angle, arm angle and control voltage. LQR holds the pendulum
+      tighter (pendulum-angle std 0.16° vs 0.32°), while MPC uses slightly less voltage (std 0.34 V vs 0.46 V).</figcaption></figure>
+
+  <h2>4. Swing-up</h2>
+  <p>The linear controllers only work near upright, because that's where we linearised. To get there from hanging down, we pump energy in
+    like a child on a playground swing: drive the arm back and forth at the pendulum's natural frequency \(\sqrt{G/D}\), higher each swing,
+    then let LQR catch it near the top:</p>
+  $$u = a_{max}\sin\!\big(\sqrt{G/D}\;t\big) - k_t\theta - k_d\dot\theta$$
+  <p>The small PD-style correction keeps the arm near centre; if it swings out too far, the pump reverses to bring it back.</p>
+  <figure><img src="/assets/img/furuta-swingup.png" alt="Three swing-up runs" loading="lazy">
+    <figcaption>Three swing-up runs on the hardware.</figcaption></figure>
+  <p><strong>Honest note:</strong> this swing-up sometimes works and sometimes doesn't. I also tried the energy-based swing-up of Åström
+    and couldn't get it to work on this hardware — that's the next thing I'd revisit.</p>
+
+  <h2>What I'd take away</h2>
+  <ul>
+    <li>Identification is where the real work is: the controller is only as good as the model behind it.</li>
+    <li>On this machine, plain LQR beat MPC on tracking; MPC's advantage is respecting voltage limits, at the cost of a real-time solve every 5 ms.</li>
+    <li>Velocity estimation matters: switching from finite differences to a Kalman filter was necessary.</li>
+  </ul>
+  <p>The full chronological lab diary — every dead end included — is in the
+    <a href="https://github.com/Aben-Bel/control-systems-furuta-pendulum/blob/main/lab04/diary.md">repository</a>.</p>
+
+  <h2>References</h2>
+  <ul>
+    <li>B. S. Cazzolato and Z. Prime. <em>On the dynamics of the Furuta pendulum.</em> Journal of Control Science and Engineering, 2011. doi:10.1155/2011/528341.</li>
+    <li>Wikipedia contributors. <em>Kalman filter.</em> <a href="https://en.wikipedia.org/wiki/Kalman_filter">en.wikipedia.org/wiki/Kalman_filter</a>.</li>
+  </ul>
+  <p><a href="/">← Back to portfolio</a></p>
+</article>
+</body>
+</html>

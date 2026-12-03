@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abenezer Belay — Software Engineer &amp; ML</title>
+  <meta name="description" content="Portfolio of Abenezer Belay: M.Sc. Computer Science student at Bauhaus-Universität Weimar. Machine learning, control systems, Rust and backend engineering.">
+  <meta property="og:title" content="Abenezer Belay — Portfolio">
+  <meta property="og:description" content="Projects, write-ups and the journey so far: ML, control systems, Rust, backend.">
+  <meta property="og:image" content="https://aben-bel.github.io/assets/img/furuta-swingup.png">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">Abenezer Belay</a>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#writing">Writing</a>
+      <a href="#journey">Journey</a>
+      <a href="#skills">Skills</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="border-top:0">
+    <h1>Hi, I'm Abenezer. I build software and learning systems — and make real hardware behave.</h1>
+    <p class="lead">M.Sc. Computer Science student at Bauhaus-Universität Weimar (Security &amp; Data Science).
+      Previously a software engineer building backend APIs, RAG pipelines and large graph visualisations.
+      I like going from the maths to something that actually runs.</p>
+    <div class="links">
+      <a href="https://github.com/Aben-Bel">GitHub</a>
+      <a href="https://www.linkedin.com/in/abenezerb/">LinkedIn</a>
+      <a href="/blog/furuta-pendulum/">Read: balancing a Furuta pendulum →</a>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <p class="sub">Each card: the problem, what I did, and what came out of it.</p>
+    <div class="chips" role="group" aria-label="Filter projects">
+      <button class="chip" data-tag="all">All</button>
+      <button class="chip" data-tag="ml">Machine learning</button>
+      <button class="chip" data-tag="ai">LLM / agents</button>
+      <button class="chip" data-tag="systems">Control &amp; optimisation</button>
+      <button class="chip" data-tag="rust">Rust</button>
+      <button class="chip" data-tag="web">Web</button>
+      <button class="chip" data-tag="coursework">Coursework</button>
+    </div>
+
+    <div class="grid" id="project-grid">
+
+      <article class="card" data-tags="systems coursework">
+        <img src="/assets/img/furuta-swingup.png" alt="Three swing-up runs of the Furuta pendulum" loading="lazy">
+        <div class="body">
+          <h3>Furuta pendulum: swing-up &amp; balance on real hardware</h3>
+          <div class="meta">Control Systems Engineering · Apr–Aug 2026</div>
+          <dl>
+            <dt>Problem: </dt><dd>Swing a rotary inverted pendulum (Quanser QUBE-Servo 3) up from hanging and hold it upright.</dd>
+            <dt>Approach: </dt><dd>Nonlinear model → least-squares system identification from hardware data → LQR and MPC with a Kalman filter → energy-pumping swing-up.</dd>
+            <dt>Result: </dt><dd>Stable balance on hardware; LQR held the pendulum to 0.16° std vs 0.32° for MPC.</dd>
+          </dl>
+          <div class="actions">
+            <a href="/blog/furuta-pendulum/">Write-up</a>
+            <a href="https://github.com/Aben-Bel/control-systems-furuta-pendulum">Code</a>
+            <a href="https://github.com/Aben-Bel/control-systems-furuta-pendulum/blob/main/report/Control_Systems_Special_Project_Report.pdf">Report (PDF)</a>
+          </div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">SciPy</span><span class="tag">cvxpy</span><span class="tag">marimo</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="ml">
+        <img src="/assets/img/cover-gsoc.svg" alt="gsoc_2026 repository card" loading="lazy">
+        <div class="body">
+          <h3>Latent structure of jet images with diffusion models</h3>
+          <div class="meta">ML4SCI GSoC 2026 evaluation test (GENIE) · Mar 2026</div>
+          <dl>
+            <dt>Problem: </dt><dd>Learn representations of 139k CMS quark/gluon jet images (125×125×3: ECAL, HCAL, tracks).</dd>
+            <dt>Approach: </dt><dd>Convolutional autoencoder, a graph neural network classifier on point-cloud jets, and latent diffusion.</dd>
+            <dt>Result: </dt><dd>GNN quark-vs-gluon classifier at 0.794 test AUC.</dd>
+          </dl>
+          <div class="actions"><a href="https://github.com/Aben-Bel/gsoc_2026">Code</a></div>
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag">GNN</span><span class="tag">Diffusion</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="rust systems">
+        <img src="/assets/img/cover-timetable.svg" alt="dynamic_timetable_scheduler repository card" loading="lazy">
+        <div class="body">
+          <h3>Dynamic timetable scheduler</h3>
+          <div class="meta">Rust · 2025</div>
+          <dl>
+            <dt>Problem: </dt><dd>Build conflict-free university timetables across rooms, slots and instructors.</dd>
+            <dt>Approach: </dt><dd>Domain-agnostic engine; constraints declared in JSON; simulated annealing over 3,000+ resource combinations.</dd>
+            <dt>Result: </dt><dd>Zero-conflict schedules in under 5,000 iterations; used for real department timetables.</dd>
+          </dl>
+          <div class="actions"><a href="https://github.com/Aben-Bel/dynamic_timetable_scheduler">Code</a></div>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">Simulated annealing</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="ml coursework">
+        <img src="/assets/img/dlcv-vqgan-samples.png" alt="VQGAN samples on Fashion-MNIST" loading="lazy">
+        <div class="body">
+          <h3>Deep Learning for Computer Vision</h3>
+          <div class="meta">Coursework · WiSe 2025/26</div>
+          <dl>
+            <dt>What: </dt><dd>Five assignments: CNN workflow, regularisation, transformer vs. CNN, Faster R-CNN detection, and generative models (VAE, VQ-VAE, VQGAN, autoregressive prior).</dd>
+            <dt>Result: </dt><dd>Detection mAP@0.5 = 0.505; VQ-VAE val FID 0.06. Only my own code is published, as diffs against the course template.</dd>
+          </dl>
+          <div class="actions"><a href="https://github.com/Aben-Bel/dlcv-coursework">Code &amp; reports</a></div>
+          <div class="tags"><span class="tag">PyTorch Lightning</span><span class="tag">ViT</span><span class="tag">Faster R-CNN</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="ai web">
+        <img src="/assets/img/cover-staging.svg" alt="virtual_staging_3dgs_gate repository card" loading="lazy">
+        <div class="body">
+          <h3>Venue virtual staging with 3D Gaussian splats</h3>
+          <div class="meta">React Three Fiber · Gemini · 2026</div>
+          <dl>
+            <dt>Problem: </dt><dd>Let event planners see a venue dressed for their event before booking.</dd>
+            <dt>Approach: </dt><dd>Browser-only app: load a Gaussian splat, fly to an angle, capture it, and have Gemini stage the scene. No server; users bring their own key.</dd>
+          </dl>
+          <div class="actions">
+            <a href="https://gatevirtualstaging.vercel.app">Live demo</a>
+            <a href="https://github.com/Aben-Bel/virtual_staging_3dgs_gate">Code</a>
+          </div>
+          <div class="tags"><span class="tag">TypeScript</span><span class="tag">React</span><span class="tag">3DGS</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="ai">
+        <img src="/assets/img/cover-agent-studio.svg" alt="agent-studio repository card" loading="lazy">
+        <div class="body">
+          <h3>Agent Studio</h3>
+          <div class="meta">Python · 2026</div>
+          <dl>
+            <dt>What: </dt><dd>Build a chat assistant on your own data (CSVs as SQL tables, PDFs as searchable knowledge, or a live database), with an auto-discovered agent/tool/skill/MCP architecture a team can extend in parallel.</dd>
+            <dt>Notable: </dt><dd>Stateful, human-in-the-loop sessions that can pause to ask and resume; runs offline with a mock model.</dd>
+          </dl>
+          <div class="actions"><a href="https://github.com/Aben-Bel/agent-studio">Code</a></div>
+          <div class="tags"><span class="tag">Agents</span><span class="tag">MCP</span><span class="tag">RAG</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="ai">
+        <img src="/assets/img/cover-strata.svg" alt="Strata repository card" loading="lazy">
+        <div class="body">
+          <h3>Strata</h3>
+          <div class="meta">Python · 2026</div>
+          <dl>
+            <dt>What: </dt><dd>Builds a multi-layer graph of a software system (code, Git history, ownership, runtime dependencies, incidents) and runs explainable agents over it.</dd>
+            <dt>Example: </dt><dd>An ownership-weighted technical-debt agent with transparent scoring across complexity, churn, ownership diffusion, test gaps and incidents.</dd>
+          </dl>
+          <div class="actions"><a href="https://github.com/Aben-Bel/Strata">Code</a></div>
+          <div class="tags"><span class="tag">Graphs</span><span class="tag">Agents</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-tags="rust web">
+        <img src="/assets/img/cover-auth.svg" alt="live-bootcamp-project repository card" loading="lazy">
+        <div class="body">
+          <h3>Authentication service in Rust</h3>
+          <div class="meta">Let's Get Rusty live bootcamp · 2025</div>
+          <dl>
+            <dt>What: </dt><dd>JWT sessions and two-factor authentication; tested and deployed with Docker and GitHub Actions.</dd>
+          </dl>
+          <div class="actions"><a href="https://github.com/Aben-Bel/live-bootcamp-project">Code</a></div>
+          <div class="tags"><span class="tag">Rust</span><span class="tag">Axum</span><span class="tag">Docker</span></div>
+        </div>
+      </article>
+
+    </div>
+    <p class="sub" style="margin-top:18px">More on <a href="https://github.com/Aben-Bel?tab=repositories">GitHub</a>.</p>
+  </section>
+
+  <section id="writing" class="posts">
+    <h2>Writing</h2>
+    <a class="post" href="/blog/furuta-pendulum/">
+      <strong>Balancing a Furuta pendulum: from equations to real hardware</strong>
+      <div class="meta">July 2026 · modelling, system identification, LQR vs. MPC, Kalman filter, swing-up</div>
+    </a>
+  </section>
+
+  <section id="journey">
+    <h2>Journey</h2>
+    <p class="sub">A CV only says so much. Here's the path.</p>
+    <ul class="timeline">
+      <li><div class="when">2025 — now</div><h3>M.Sc. Computer Science, Bauhaus-Universität Weimar</h3>
+        <p>Security &amp; Data Science. Deep learning, NLP, machine learning, control systems on real hardware.</p></li>
+      <li><div class="when">2024 — 2025</div><h3>Software Engineer, Vula (UK, remote)</h3>
+        <p>Node.js APIs for financial decision workflows (30% faster responses), a RAG pipeline built from scratch, LLM-based entity extraction, and a D3 network graph rendering 100k+ points.</p></li>
+      <li><div class="when">2023 — 2024</div><h3>Junior Data Analyst, Enveritas (Addis Ababa)</h3>
+        <p>Trained 50+ field coordinators, added quality-control checks, analysed field datasets.</p></li>
+      <li><div class="when">University years</div><h3>A2SV — Africa to Silicon Valley</h3>
+        <p>800+ algorithms problems; led product development on projects with 30+ engineers.</p></li>
+      <li><div class="when">2018 — 2023</div><h3>B.Sc. Software Engineering, Addis Ababa University</h3>
+        <p>Where it started: web labs, Java, algorithms, first side projects.</p></li>
+    </ul>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <dt>Languages</dt><dd>Python, Rust, JavaScript/TypeScript, Java</dd>
+      <dt>ML / AI</dt><dd>PyTorch, PyTorch Lightning, scikit-learn, TensorFlow, LLM APIs, RAG, embeddings</dd>
+      <dt>Backend</dt><dd>Node.js, NestJS, Django, Axum, Spring Boot, PostgreSQL, MongoDB</dd>
+      <dt>Frontend</dt><dd>React, Next.js, Angular, D3.js</dd>
+      <dt>Infra</dt><dd>Docker, GitHub Actions, AWS, Azure, Linux</dd>
+      <dt>Spoken</dt><dd>English (professional), German (A2)</dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Abenezer Belay · <a href="https://github.com/Aben-Bel">GitHub</a> · <a href="https://www.linkedin.com/in/abenezerb/">LinkedIn</a></div>
+</footer>
+<script src="/assets/site.js"></script>
+</body>
+</html>
