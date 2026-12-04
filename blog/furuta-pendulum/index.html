@@ -31,6 +31,14 @@
     pendulum up from hanging down, and hold it upright. This post walks through the whole path: describing the system,
     identifying its parameters from experiments, designing LQR and MPC controllers with a Kalman filter, and swinging up.</p>
 
+  <figure class="video">
+    <video controls muted playsinline loop preload="metadata" poster="/assets/img/furuta-swingup-balance-poster.jpg">
+      <source src="/assets/img/furuta-swingup-balance.mp4" type="video/mp4">
+      <a href="/assets/img/furuta-swingup-balance.mp4">Watch the video</a>
+    </video>
+    <figcaption>The end result on the real hardware (1 July 2026): the pendulum swings up from hanging and is held upright.</figcaption>
+  </figure>
+
   <h2>1. Describing the system</h2>
   <p>In control engineering we describe a deterministic dynamical system with four things: a <strong>state</strong> (the list of values
     that describe the system now), an <strong>input</strong> (external influence), an <strong>output</strong> (what we can actually
