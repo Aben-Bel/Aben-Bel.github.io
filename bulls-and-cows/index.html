@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Bulls and Cows</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+/*Anything outside of media queries is for MOBILE
+  This is Mobile first approach.
+*/
+*{
+    box-sizing:border-box;
+}
+
+body{
+    background-color: lightgrey;
+    margin:0;
+    padding:0;
+    color:white;
+}
+.loading {
+    position: fixed;
+    z-index: 999;
+    height: 2em;
+    width: 2em;
+    overflow: show;
+    margin: auto;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    font-size: 50px;
+}
+.loading:after {
+    content: '';
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.3);
+}
+#gameEndMessage {
+    margin:auto;
+}
+.board{
+    height: 640px;
+    position: absolute;
+    width:80%;
+    margin:10px 10%;
+}
+.game{
+    height: 640px;
+}
+.chat{
+    width:100%;
+    height: 640px;
+}
+.hide{
+    visibility: hidden;
+    height:0px;
+    display:none;
+}
+table {
+    width:100%;
+}
+.first-row table tr{
+    background-color: #F86624;
+}
+.first-row table tr th{
+    width:16.6%;
+}
+
+.first-row table tr th:nth-child(3){
+    border-right: 2px solid black;
+}
+.scrollable-row table {
+    width:100%;
+    padding: 30px 0;
+    background:rgb(236, 239, 241);
+    color: rgb(19, 12, 12);
+    border-collapse: collapse;
+}
+table tr {
+    border-color: white;
+}
+.scrollable-row table td{
+    padding:10px 5px;
+    text-align: center;
+    border-bottom: 1px solid white;
+    color: #F86624;
+}
+.scrollable-row table td{
+    width:16.6%;
+    background-color: rgb(172, 214, 243);
+}
+.scrollable-row table td:nth-child(n+4){
+    background-color: gold;
+}
+.scrollable-row table td:nth-child(3){
+    border-right: 2px solid black;
+}
+.scrollable-row{
+    width:100%; 
+    height:510px;
+    overflow:auto;
+}
+
+.body-table {
+    overflow:auto;
+    height:570px;
+    width:100%;
+}
+.submit-input{
+    margin-left: 20px;
+    position: absolute;
+    bottom: 10px;
+}
+#submit-input-text{
+    padding: 6px;
+    margin-top: 8px;
+    font-size: 17px;
+    border: 1px grey solid;
+    width: 65%;
+
+}
+#submit-guess{
+    padding: 6px 10px;
+    margin-top: 8px;
+    background: #ddd;
+    font-size: 17px;
+    border: none;
+    cursor: pointer;
+    width: 25%;
+}
+.side {
+    background-color: burlywood;
+}
+ul {
+    margin:0px;
+    height: 46px;
+    background-color:#EA3546;
+    border-bottom: 1px solid #FFD602;
+}
+ul li {
+    display: block;
+    color: white;
+    text-align: center;
+    padding: 14px 16px; 
+    text-decoration: none;
+    float:left;
+}
+li:hover:not(.active) {
+    background-color:#662E9B;;
+}
+.active{
+    border:1px solid #FFD602;
+    border-bottom: none;
+    background-color:#662E9B;
+}
+
+.card{
+    color:black;
+    padding: 20px;
+    width: 270px;
+    background-color: #F7F7F7;
+    margin: 100px auto 10px;
+    border-radius: 2px;
+    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+}
+
+.choose-type input{
+    -webkit-appearance: none;
+    width: 100%;
+    height: 70px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.choose-type input:hover{
+    border: 1px solid #b9b9b9;
+    border-top: 1px solid #a0a0a0;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+.create-game-form input[type="text"]{
+    float:right;
+    height: 20px;
+    margin-bottom: 10px;
+}
+.create-game-form label{
+    font-weight: bold ;
+    display: block;
+    margin-bottom: 10px;
+}
+.create-game-form input[type="submit"]{
+    width: 100%;
+    height: 45px;
+}
+
+.token-form input[type="text"]{
+    float:right;
+    height: 20px;
+    margin-bottom: 10px;
+}
+.token-form label{
+    font-weight: bold ;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.token-form input[type="submit"]{
+    width: 100%;
+    height: 45px;
+}
+.cancel {
+    width: 100%;
+    height:45px;
+}
+.message-box{
+    width:100%;
+    height: 540px;
+    overflow: auto;
+}
+.message {
+    color:black;
+    padding: 20px;
+    width: 90%;
+    background-color: #F7F7F7;
+    margin: 3px 10px;
+    border-radius: 10px;;
+    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+}
+.user-initial{
+    padding: 10px 15px;
+    width: 20%;
+    border: 40%;
+}
+.user-message{
+    padding: 20px;
+    width: 80%;
+}
+.chat-input{
+    margin-left: 20px;
+    width:100%;
+    position: absolute;
+    bottom: 10px;
+}
+
+.chat-input input[type="text"]{
+    padding: 6px;
+    margin-top: 8px;
+    font-size: 17px;
+    border: 1px grey solid;
+    width: 200px;
+}
+.chat-input input[type="submit"]{
+    padding: 6px 10px;
+    margin-top: 8px;
+    background: #ddd;
+    font-size: 17px;
+    border: none;
+    cursor: pointer;
+    width: 60px;
+}
+
+/* Large devices (large desktops, 1200px and up) */
+@media (min-width: 1030px) { 
+    .game{
+        width:35%;
+        float:left;
+        border: 1px solid black;
+        padding: 2px
+    }
+    .side{
+        width:30%;
+        float:left;
+    }
+ }
+</style>
+    <!-- signaling by copy-paste, replaces socket.io + app.js -->
+<script>
+
+(function () {
+  var PREFIX = 'BC1.';
+  var handlers = {};
+  var fire = function (ev, data) {
+    (handlers[ev] || []).slice().forEach(function (fn) { fn(data); });
+  };
+
+  // ---- encode / decode a WebRTC signal as a short pasteable code ----
+  var toB64 = function (bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i += 1) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  var fromB64 = function (str) {
+    var b = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i += 1) out[i] = b.charCodeAt(i);
+    return out;
+  };
+  var pipe = function (bytes, stream) {
+    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()
+      .then(function (buf) { return new Uint8Array(buf); });
+  };
+  var encode = function (obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    return pipe(bytes, new CompressionStream('deflate')).then(function (z) { return PREFIX + toB64(z); });
+  };
+  // Resolves with the signal object, rejects with a readable Error on any junk input.
+  var decode = function (code, expectedType) {
+    return Promise.resolve().then(function () {
+      code = String(code || '').trim();
+      if (code.indexOf(PREFIX) !== 0) throw new Error('not a Bulls and Cows code');
+      return pipe(fromB64(code.slice(PREFIX.length)), new DecompressionStream('deflate'));
+    }).then(function (bytes) {
+      var sig = JSON.parse(new TextDecoder().decode(bytes));
+      if (!sig || sig.type !== expectedType || typeof sig.sdp !== 'string') {
+        throw new Error('expected an ' + expectedType + ' code');
+      }
+      return sig;
+    }).catch(function (e) {
+      throw new Error(/expected an|not a Bulls/.test(e.message) ? e.message : 'code is damaged or incomplete');
+    });
+  };
+
+  // ---- small panel for the extra copy-paste step ----
+  var panel;
+  var showPanel = function (html) {
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'p2p-panel';
+      panel.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:1000;background:#662E9B;'
+        + 'color:#fff;padding:10px 14px;font:14px sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.4)';
+      document.body.appendChild(panel);
+    }
+    panel.innerHTML = html;
+    panel.style.display = 'block';
+    return panel;
+  };
+  var hidePanel = function () { if (panel) panel.style.display = 'none'; };
+  var copyFrom = function (el) {
+    el.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(function () { document.execCommand('copy'); });
+    else document.execCommand('copy');
+  };
+  var stopLoading = function () { if (typeof loadingIcon === 'function') loadingIcon(false); };
+  var BOX = 'width:100%;height:46px;font:11px monospace;margin:6px 0;color:#000';
+  var BTN = 'padding:6px 12px;margin-right:6px;cursor:pointer';
+
+  window.__bcStatus = function (text, autoHide) {
+    showPanel('<b>' + text + '</b>');
+    if (autoHide) setTimeout(hidePanel, 2500);
+  };
+
+  // What app.js used to do for each event, done locally.
+  var server = {
+    // Player 1 registers: the token handed back IS the encoded offer.
+    join: function (data) {
+      var msg = JSON.parse(data);
+      encode(msg.webRTCid).then(function (token) {
+        fire('join', token);
+        var p = showPanel('Send the token below to Player 2. When they send back their answer code, paste it here:'
+          + '<textarea id="p2p-answer" style="' + BOX + '" placeholder="paste Player 2\'s answer code"></textarea>'
+          + '<button id="p2p-connect" style="' + BTN + '">CONNECT</button><span id="p2p-err"></span>');
+        p.querySelector('#p2p-connect').addEventListener('click', function () {
+          var err = p.querySelector('#p2p-err');
+          decode(p.querySelector('#p2p-answer').value, 'answer').then(function (answer) {
+            window.__bcStatus('Connecting to Player 2...');
+            fire(token, answer);  // app.js: io.sockets.emit(tokenId, webRTCid)
+          }, function (e) { err.textContent = ' Invalid answer code: ' + e.message; });
+        });
+      }, function (e) { window.__bcStatus('Could not create token: ' + e.message); });
+    },
+    // Player 2 submits a token: decode Player 1's offer from it.
+    token: function (tokenId) {
+      decode(tokenId, 'offer').then(function (offer) {
+        fire('token', JSON.stringify({ token: tokenId, webRTCid: offer }));
+      }, function (e) {
+        stopLoading();
+        window.__bcStatus('Invalid token: ' + e.message + '. Press CANCEL and try again.');
+      });
+    },
+    // Player 2's answer: show it so it can be sent back to Player 1.
+    joinGame: function (data) {
+      var msg = JSON.parse(data);
+      encode(msg.webRTCid).then(function (code) {
+        var p = showPanel('Send this answer code back to Player 1. The game starts when they paste it.'
+          + '<textarea id="p2p-mycode" readonly style="' + BOX + '"></textarea>'
+          + '<button id="p2p-copy" style="' + BTN + '">COPY</button><span>Waiting for Player 1...</span>');
+        var box = p.querySelector('#p2p-mycode');
+        box.value = code;
+        p.querySelector('#p2p-copy').addEventListener('click', function () { copyFrom(box); });
+      }, function (e) { window.__bcStatus('Could not create answer code: ' + e.message); });
+    },
+  };
+
+  window.io = {
+    connect: function () {
+      return {
+        on: function (ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); },
+        emit: function (ev, data) { if (server[ev]) server[ev](data); },
+      };
+    },
+  };
+})();
+
+</script>
+    <!-- simple-peer 9.11.1 from cdnjs (same bytes as npm) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/simple-peer/9.11.1/simplepeer.min.js"></script>
+<script>
+
+(function () {
+  var RealPeer = window.SimplePeer;
+  window.SimplePeer = function (opts) {
+    var p = new RealPeer(opts);
+    p.on('connect', function () { window.__bcStatus('Connected peer-to-peer. Play!', true); });
+    p.on('error', function (e) { window.__bcStatus('Connection failed: ' + (e && e.message ? e.message : e)); });
+    p.on('close', function () { window.__bcStatus('Connection closed.'); });
+    return p;
+  };
+})();
+
+</script>
+</head>
+
+<body>
+    <div class="loading hide">Loading...</div>
+    <div class="container">
+        <div class="board">
+            <div class="nav hide">
+                <ul>
+                    <li class="active">Play</li>
+                    <li>Chat</li>
+                </ul>
+            </div>
+
+            <div class="game">
+                <div class="card choose-type ">
+                    <input type="submit" value="CREATE A GAME" id="createGame"/>
+                    <input type="submit" value="USE GAME TOKEN" id="submitToken"/>
+                </div>
+
+
+                <div class="card hide gameEnd">
+                    <p><span id="gameEndMessage"></span></p>
+                </div>
+
+                <div class="card create-game-form hide ">
+                    <label>Name: <input type="text" id="nickname1"/></label> <br />
+                    <label>Secret Num: <input type="number" id="play1sec" 
+                        min="1000" max="9999"
+                        placeholder="Enter unique four digit numbers"
+                        /></label> <br />
+                    <input type="submit" value="PLAY" id="playCreate" />
+                    <input type="submit" value="CANCEL" id="cancel1" />
+                </div>
+
+                <div class="card show-token hide">
+                    <label for="tokenBox">Your token: </label>
+                    <input type="text" id="tokenBox"/>
+                    <input type="submit" id="continue" value="copy" onclick="tokenBox.select();document.execCommand('copy');"/>
+                    <p id="tokenStatus"></p>
+                </div>
+
+                <div class="card token-form hide ">
+                    <label>Token: <input type="text" id="tokenValue" /></label> <br />
+                    <label>Name: <input type="text"  id="nickname2"/></label> <br />
+                    <label>Secret Num: <input type="text" id="play2sec"/></label> <br />
+                    <input type="submit" value="PLAY" id="playToken"/>
+                    <input type="submit" value="CANCEL" id="cancel2" />
+                </div>
+
+                <div class="game-board hide">
+                    <table>
+                        <tr class="first-row">
+                            <td>
+                                <table>
+                                    <tr>
+                                        <th>Guess</th>
+                                        <th>I</th>
+                                        <th>P</th>
+
+                                        <th>Guess</th>
+                                        <th>I</th>
+                                        <th>P</th>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="scrollable-row" id="guessBoard">
+                                    <table>
+                                        <tbody id="tbody">
+                                            <tr>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+        
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                </tr>
+                                        </tbody>   
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="submit-input">
+                        <input type="text" placeholder="guess" id="submit-input-text" />
+                        <input type="submit" value="guess" id="submit-guess" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="side">
+                <div class="side-nav hide">
+                    <ul>
+                        <li class="">Chat</li>
+                    </ul>
+                </div>
+
+                <div class="chat hide ">
+                    <div class="message-box">
+                    </div>
+                    <div class="chat-input">
+                            <input type="text" placeholder="write a message" id="message" />
+                            <input type="submit" value="send" id="sendMessage"/>
+                    </div>
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+    <!-- views/util.js (unchanged) -->
+<script>
+const removeClass = (node, name) => {
+  node.classList.remove(name);
+};
+
+const addClass = (node, name) => {
+  node.classList.add(name);
+};
+
+const showClass = (...nodes) => nodes.forEach( node => removeClass(node, 'hide'));
+
+
+const hideClass = (...nodes) => nodes.forEach( node => addClass(node, 'hide'));
+
+const saveSec = (num) => { }; // save number to local storage
+
+const getSec = () => { }; // return player's secret number from local storage
+
+const loadingIcon = (activate) => {
+  const icon = document.querySelector('.loading');
+  if (activate) {
+    showClass(icon);
+  } else {
+    hideClass(icon);
+  }
+};
+
+const validateSecretNum = (num) => {
+  // check all char are digits
+  if (isNaN(num)) {
+    return false;
+  }
+  // four digits
+  if (num.length !== 4) {
+    return false;
+  }
+  // four unique digits
+  const [a, b, c, d] = num.split('').sort();
+  if (a === b || b === c || c === d) {
+    return false;
+  }
+
+  return true;
+}
+
+</script>
+    <!-- game_logic/gameLogic.js (unchanged) -->
+<script>
+const correct = (yourSecretNum, theirGuess) => {
+  const identified = theirGuess.split('').reduce((acc, curVal) => {
+    if (yourSecretNum.includes(curVal)) {
+      return acc + 1;
+    }
+    return acc;
+  }, 0);
+  const position = theirGuess.split('').reduce((acc, curVal, index) => {
+    if (curVal === yourSecretNum[index]) {
+      return acc + 1;
+    }
+    return acc;
+  }, 0);
+  return { i: identified, p: position };
+};
+
+</script>
+    <!-- views/script.js (unchanged) -->
+<script>
+/* eslint-disable no-restricted-globals */
+/* eslint-disable no-undef */
+const gameBoard = document.querySelector('.game-board');
+const side = document.querySelector('.side');
+const game = document.querySelector('.game');
+const nav = document.querySelector('.nav');
+const liPlay = document.querySelector('.nav ul li:nth-child(1)');
+const liChat = document.querySelector('.nav ul li:nth-child(2)');
+const sideNav = document.querySelector('.side-nav');
+const chat = document.querySelector('.chat');
+const loading = document.querySelector('.loading');
+
+const chooseType = document.querySelector('.choose-type');
+const createGameForm = document.querySelector('.create-game-form');
+const tokenForm = document.querySelector('.token-form');
+const showToken = document.querySelector('.show-token');
+
+const cancel1 = document.querySelector('#cancel1');
+const cancel2 = document.querySelector('#cancel2');
+const secretNum1 = document.querySelector('#play1sec');
+const secretNum2 = document.querySelector('#play2sec');
+
+const gameEnd = document.querySelector('.gameEnd');
+const gameEndMessage = document.querySelector('#gameEndMessage');
+const submitInput = document.querySelector('.submit-input');
+
+const socket = io.connect();
+
+let gameStarted = false;
+
+const adjustDisplay = () => {
+  const mq = window.matchMedia('(max-width: 1030px)');
+  if (mq.matches) {
+    // window width is at less than 1030px
+    hideClass(side);
+    showClass(nav);
+    if (gameStarted) {
+      hideClass(sideNav);
+    }
+  } else {
+    // window width is greater than 1030p
+    showClass(side);
+    hideClass(nav);
+    if (gameStarted) {
+      showClass(gameBoard, sideNav, chat);
+    }
+  }
+};
+
+const hideEverything = () => {
+  hideClass(nav, sideNav, chat, chooseType, showToken, tokenForm, createGameForm, loading);
+};
+
+liChat.addEventListener('click', () => {
+  addClass(liChat, 'active');
+  removeClass(liPlay, 'active');
+
+  hideClass(game);
+  adjustDisplay();
+  showClass(chat, side);
+});
+liPlay.addEventListener('click', () => {
+  addClass(liPlay, 'active');
+  removeClass(liChat, 'active');
+
+  showClass(gameBoard, game);
+  adjustDisplay();
+});
+cancel1.addEventListener('click', () => {
+  location.reload();
+});
+cancel2.addEventListener('click', () => {
+  location.reload();
+});
+
+window.addEventListener('resize', adjustDisplay);
+// ============================================== //
+
+// first screen: create game or submit Token
+
+const create = document.querySelector('#createGame');
+const token = document.querySelector('#submitToken');
+
+const createGame = () => {
+  hideEverything();
+  showClass(createGameForm);
+};
+
+const submitToken = () => {
+  hideEverything();
+  showClass(tokenForm);
+};
+
+create.addEventListener('click', createGame);
+token.addEventListener('click', submitToken);
+
+// second screen: regsiter player 1
+
+const playCreate = document.querySelector('#playCreate');
+const play1Name = document.querySelector('#nickname1');
+const tokenBox = document.querySelector('#tokenBox');
+const tokenStatus = document.querySelector('#tokenStatus');
+
+// second screen: register player 2
+
+const play2Name = document.querySelector('#nickname2');
+const playToken = document.querySelector('#playToken');
+const tokenValue = document.querySelector('#tokenValue');
+
+let peer;
+
+const generateWebRTCid = (initiator, tokenId) => {
+  peer.on('signal', (webRTCid) => {
+    const name = initiator ? play1Name.value || 'Player 1' : play2Name.value || 'Player 2';
+    const data = JSON.stringify({ webRTCid, name, tokenId });
+    const sendTo = initiator ? 'join' : 'joinGame';
+    // send id to server
+    socket.emit(sendTo, data);
+  });
+};
+
+
+const tbody = document.querySelector('#tbody');
+
+const appendIandP = (userType, guess, i, p) => {
+  const lastRow = tbody.rows[tbody.children.length - 1];
+  const entry = [guess, i, p, '', '', ''];
+  const entry2 = ['', '', '', guess, i, p];
+
+  if (userType === 'self' && lastRow.cells[0].textContent === '') {
+    lastRow.cells[0].textContent = guess;
+    lastRow.cells[1].textContent = i;
+    lastRow.cells[2].textContent = p;
+  } else if (userType === 'opponent' && lastRow.cells[3].textContent === '') {
+    lastRow.cells[3].textContent = guess;
+    lastRow.cells[4].textContent = i;
+    lastRow.cells[5].textContent = p;
+  } else if (userType === 'self' && lastRow.cells[3].textContent !== '' && lastRow.cells[0].textContent !== '') {
+    const tr = document.createElement('TR');
+    for (let j = 0; j < 6; j += 1) {
+      const td = document.createElement('TD');
+      td.textContent = entry[j];
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  } else if (userType === 'opponent' && lastRow.cells[3].textContent !== '' && lastRow.cells[0].textContent !== '') {
+    const tr = document.createElement('TR');
+    for (let j = 0; j < 6; j += 1) {
+      const td = document.createElement('TD');
+      td.textContent = entry2[j];
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  } else {
+    console.log('Illegal append request by ', userType);
+  }
+};
+
+const appendMessage = (userType, message) => {
+  const messageBox = document.querySelector('.message-box');
+  const color = userType === 'self' ? 'orange' : 'green';
+  const html = `                    
+    <div class="message">
+        <div>
+            <span class="user-initial" style="background:${color};"></span>
+          <span class="user-message">${message}</span>
+        </di>
+    </div>`;
+
+  messageBox.innerHTML += html;
+};
+
+const communicate = (peer, secretNum, data) => {
+  const { type, message } = JSON.parse(data);
+
+  if (secretNum !== '') {
+    if (type === 'guess') {
+      const iAndP = correct(secretNum, message);
+      iAndP.guess = message;
+      const messageJson = {
+        type: 'answer',
+        message: JSON.stringify(iAndP),
+      };
+      peer.send(`${JSON.stringify(messageJson)}`);
+      appendIandP('opponent', iAndP.guess, iAndP.i, iAndP.p);
+    } else if (type === 'chat') {
+      appendMessage('opponent', message);
+    } else {
+      const value = JSON.parse(message);
+      appendIandP('self', value.guess, value.i, value.p);
+
+      if (value.i + value.p === 8) {
+        gameStarted = false;
+        hideEverything();
+        showClass(gameEnd, chat, nav);
+        adjustDisplay();
+        hideClass(submitInput);
+        gameEndMessage.textContent = 'YOU WON';
+      }
+    }
+  }
+};
+
+const listenTop2pMessage = () => {
+  // listening for message from other peer
+  peer.on('data', (data) => {
+    const secretNum = secretNum1.value || secretNum2.value;
+    communicate(peer, secretNum, data);
+  });
+};
+const validSecretNum = () => {
+  const secretNum = secretNum1.value || secretNum2.value || '';
+  const condition1 = secretNum.split('').every((val, index) => !(secretNum.slice(0, index) + secretNum.slice(index + 1)).includes(val));
+  const condition2 = (/^([0-9]{4})$/g).test(secretNum);
+
+  return condition1 && condition2;
+};
+const onSubmitCommunication = (initiator) => {
+  if (validSecretNum()) {
+    // track player's initiate status
+  // selfIdInit = initiator;
+  // show loading icon
+    loadingIcon(true);
+
+    // step 1: create peer
+    peer = new SimplePeer({
+      initiator, trickle: false, objectMode: true,
+    });
+
+    if (initiator) {
+      generateWebRTCid(initiator);
+      hideEverything();
+      adjustDisplay();
+      showClass(showToken);
+    } else {
+      const tokenId = tokenValue.value;
+      socket.emit('token', tokenId);
+    }
+
+    // start listening to WebRTC p2p messages
+    listenTop2pMessage();
+
+    if (!initiator) {
+      socket.on('token', (player1string) => {
+        const player1 = JSON.parse(player1string);
+        peer.signal(player1.webRTCid);
+        generateWebRTCid(false, player1.token);
+        peer.on('signal', () => {
+          hideEverything();
+          showClass(gameBoard, nav, chat);
+          gameStarted = true;
+          adjustDisplay();
+        });
+      });
+    } else {
+      socket.on('join', (tokenId) => {
+      // remove loading icon
+        loadingIcon(false);
+        // append short token to screen
+        tokenBox.value = tokenId;
+
+        tokenStatus.textContent = 'Waiting for opponent to join';
+
+        // listen with your token short id for WebRTC id answer
+        socket.on(tokenId, (player2) => {
+        // respond to establish peer connection
+          peer.signal(player2);
+          hideEverything();
+          showClass(gameBoard, game, nav, chat);
+          gameStarted = true;
+          adjustDisplay();
+        });
+      });
+    }
+  }
+};
+
+playCreate.addEventListener('click', () => onSubmitCommunication(true));
+playToken.addEventListener('click', () => onSubmitCommunication(false));
+
+
+// sending message appending them to the dom
+
+const sendMessage = document.querySelector('#sendMessage');
+const sendGuess = document.querySelector('#submit-guess');
+
+let selfIdInit;
+
+const isTurn = () => {
+  const lastRow = tbody.rows[tbody.children.length - 1];
+  return (lastRow.cells[3].textContent === '' && lastRow.cells[0].textContent === '') || lastRow.cells[3].textContent !== '';
+};
+
+const message = (peer) => {
+  const textMessage = document.querySelector('#message').value;
+  const messageJson = {
+    type: 'chat',
+    message: textMessage,
+  };
+  // const sender = selfIdInit ? 'self' : 'oppo';
+  peer.send(`${JSON.stringify(messageJson)}`);
+  appendMessage('self', textMessage);
+};
+
+sendMessage.addEventListener('click', () => message(peer));
+
+const guess = (peer) => {
+  const textGuess = document.querySelector('#submit-input-text').value;
+  const messageJson = {
+    type: 'guess',
+    message: textGuess,
+  };
+
+  if (isTurn()) {
+    peer.send(`${JSON.stringify(messageJson)}`);
+  } else {
+    console.log('invalid request, cannot send guess');
+  }
+};
+
+sendGuess.addEventListener('click', () => guess(peer));
+
+</script>
+</body>
+
+</html>
